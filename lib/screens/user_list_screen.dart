@@ -58,6 +58,22 @@ class _UserListScreenState extends State<UserListScreen> {
               );
             },
           ),
+          TextButton.icon(
+            onPressed: () {
+              context.read<UserProvider>().fetchUsers(forceRefresh: true);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Memuat ulang data terbaru dari server...'),
+                  duration: Duration(seconds: 1),
+                ),
+              );
+            },
+            icon: const Icon(Icons.sync, color: Colors.white),
+            label: const Text(
+              'Force Refresh',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
         ],
       ),
       body: Column(

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/user.dart';
 import '../services/api_service.dart';
 
@@ -15,25 +16,30 @@ class UserProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   String _searchQuery = '';
+  bool _isDataLoaded = false;
   // Getter
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get hasError => _errorMessage != null;
   bool get isEmpty => _users.isEmpty && !_isLoading && !hasError;
   String get searchQuery => _searchQuery;
+  bool get isDataLoaded => _isDataLoaded;
   List<User> get users {
-  if (_searchQuery.isEmpty) {
-    return _users;
+    if (_searchQuery.isEmpty) {
+      return _users;
+    }
+    final query = _searchQuery.toLowerCase();
+    return _users.where((user) {
+      return user.name.toLowerCase().contains(query) ||
+          user.email.toLowerCase().contains(query);
+    }).toList();
   }
-  final query = _searchQuery.toLowerCase();
-  return _users.where((user) {
-    return user.name.toLowerCase().contains(query) ||
-        user.email.toLowerCase().contains(query);
-  }).toList();
-}
 
   /// Memuat daftar user dari API.
-  Future<void> fetchUsers() async {
+  Future<void> fetchUsers({bool forceRefresh = false}) async {
+    if (_isDataLoaded && !forceRefresh && _users.isNotEmpty) {
+      return;
+    }
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -51,13 +57,13 @@ class UserProvider extends ChangeNotifier {
 
   /// Refresh data user.
   Future<void> refresh() async {
-    await fetchUsers();
+    await fetchUsers(forceRefresh: true);
   }
 
   void setSearchQuery(String query) {
-  _searchQuery = query;
-  notifyListeners();
-}
+    _searchQuery = query;
+    notifyListeners();
+  }
 
   /// Menutup resource.
   @override
