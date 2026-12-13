@@ -68,7 +68,8 @@ class _UserListScreenState extends State<UserListScreen> {
               decoration: InputDecoration(
                 hintText: 'Cari nama atau email pengguna...',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: context.select((UserProvider p) => p.searchQuery.isNotEmpty)
+                suffixIcon:
+                    context.select((UserProvider p) => p.searchQuery.isNotEmpty)
                     ? IconButton(
                         icon: const Icon(Icons.clear),
                         onPressed: () {
@@ -87,10 +88,18 @@ class _UserListScreenState extends State<UserListScreen> {
             ),
           ),
           Expanded(
-            child: Consumer<UserProvider>(
-              builder: (context, provider, child) {
-                // Loading state
-                if (provider.isLoading) {
+            child: Builder(
+              builder: (context) {
+                final isLoading = context.select(
+                  (UserProvider p) => p.isLoading,
+                );
+                final hasError = context.select((UserProvider p) => p.hasError);
+                final users = context.select((UserProvider p) => p.users);
+                final searchQuery = context.select(
+                  (UserProvider p) => p.searchQuery,
+                );
+
+                if (isLoading) {
                   return const Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -103,8 +112,10 @@ class _UserListScreenState extends State<UserListScreen> {
                   );
                 }
 
-                // Error state
-                if (provider.hasError) {
+                if (hasError) {
+                  final errorMessage = context.select(
+                    (UserProvider p) => p.errorMessage,
+                  );
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
@@ -126,15 +137,14 @@ class _UserListScreenState extends State<UserListScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            provider.errorMessage!,
+                            errorMessage ?? 'Terjadi kesalahan',
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: Colors.grey),
                           ),
                           const SizedBox(height: 24),
                           ElevatedButton.icon(
-                            onPressed: () {
-                              context.read<UserProvider>().fetchUsers();
-                            },
+                            onPressed: () =>
+                                context.read<UserProvider>().fetchUsers(),
                             icon: const Icon(Icons.refresh),
                             label: const Text('Coba Lagi'),
                           ),
@@ -144,25 +154,24 @@ class _UserListScreenState extends State<UserListScreen> {
                   );
                 }
 
-                // Empty state dari API
-                if (provider.isEmpty) {
-                  return const Center(child: Text('Tidak ada data pengguna'));
+                if (users.isEmpty) {
+                  return Center(
+                    child: Text(
+                      searchQuery.isNotEmpty
+                          ? 'Pengguna tidak ditemukan'
+                          : 'Tidak ada data pengguna',
+                    ),
+                  );
                 }
 
-                // Empty state karena hasil pencarian tidak cocok
-                if (provider.users.isEmpty && provider.searchQuery.isNotEmpty) {
-                  return const Center(child: Text('Pengguna tidak ditemukan'));
-                }
-
-                // Success state
                 return RefreshIndicator(
                   onRefresh: () async {
                     await context.read<UserProvider>().refresh();
                   },
                   child: ListView.builder(
-                    itemCount: provider.users.length,
+                    itemCount: users.length,
                     itemBuilder: (context, index) {
-                      final user = provider.users[index];
+                      final user = users[index];
                       return UserCard(
                         user: user,
                         onTap: () => _showUserDetail(user),
