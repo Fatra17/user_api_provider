@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:http/http.dart' as http;
-
 import '../models/user.dart';
+import '../models/post.dart';
 
 /// Service untuk komunikasi HTTP dengan REST API.
 ///
@@ -66,6 +65,30 @@ class ApiService {
       throw Exception('Terjadi kesalahan: $e');
     }
   }
+  Future<List<Post>> getPosts() async {
+  try {
+    _logRequest('GET', '/posts');
+    final response = await _client
+        .get(Uri.parse('$_baseUrl/posts'))
+        .timeout(_timeout);
+    _logResponse(response.statusCode);
+
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body);
+      return data.map((json) => Post.fromJson(json)).toList();
+    } else {
+      throw Exception('Gagal memuat data posts. Status: ${response.statusCode}');
+    }
+  } on TimeoutException {
+    throw Exception('Request timeout. Periksa koneksi internet Anda.');
+  } on SocketException {
+    throw Exception('Tidak ada koneksi internet. Periksa jaringan Anda.');
+  } on FormatException {
+    throw Exception('Format data tidak valid.');
+  } catch (e) {
+    throw Exception('Terjadi kesalahan: $e');
+  }
+}
 
   /// Logging request yang aman.
   void _logRequest(String method, String endpoint) {

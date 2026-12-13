@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/user.dart';
 import '../providers/user_provider.dart';
 import '../widgets/user_card.dart';
+import 'post_list_screen.dart';
 
 /// Halaman untuk menampilkan daftar user dari API.
 ///
@@ -39,6 +40,16 @@ class _UserListScreenState extends State<UserListScreen> {
               context.read<UserProvider>().refresh();
             },
             tooltip: 'Muat ulang',
+          ),
+          IconButton(
+            icon: const Icon(Icons.article),
+            tooltip: 'Lihat Posts',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PostListScreen()),
+              );
+            },
           ),
         ],
       ),
